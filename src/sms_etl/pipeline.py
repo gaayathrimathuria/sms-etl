@@ -35,7 +35,7 @@ def analyze_messages(filename, dest_dir, mongo=False):
         metrics['mongo_results'] = load.save_to_atlas(transformed_rows)
         logger.info("Created %s rows in MongoDB Atlas. Modified %s rows.", metrics['mongo_results']['created'], metrics['mongo_results']['modified'])
     metrics['start_time'] = start_str
-    metrics['time_elapsed'] = round(time.perf_counter() - start, 2)
+    metrics['time_elapsed'] = round(time.perf_counter() - start, 4)
     logger.info("ETL pipeline completed in %.2f seconds. Writing metrics to %s", metrics['time_elapsed'], metrics_file)
     with open(metrics_file, 'w', encoding='utf-8') as f:
         json.dump(metrics, f, ensure_ascii=False, indent=2)
