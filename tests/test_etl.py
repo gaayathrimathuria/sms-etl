@@ -3,6 +3,12 @@ import json
 from sms_etl.extract import extract
 from sms_etl.transform import validate_rows, deduplicate, add_features
 from sms_etl.load import write_jsonl, get_atlas_settings
+from sms_etl.pipeline import analyze_messages
+
+def read_jsonl(path):
+    '''Helper function to read a jsonl file and return a list of dictionaries. Used for complete pipeline test.'''
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f]
 
 def test_extraction():
     ''' Test the extraction of the data from the small.tsv file: 
@@ -30,7 +36,6 @@ def test_validation():
      4. each case is counted
     '''
     valid_rows, errors = validate_rows(extract("tests/fixtures/small.tsv"))
-    print(errors)
     assert len(valid_rows) == 6
     assert errors == {'missing_tab': 1, 'invalid_label': 1, 'empty_message': 1}
 
@@ -77,3 +82,13 @@ def test_get_atlas_settings_without_credentials_raises(monkeypatch):
     monkeypatch.delenv("MONGODB_ATLAS_URL", raising=False)
     with pytest.raises(ValueError):
         get_atlas_settings()
+
+def test_pipeline_on_sample_data(tmp_path):
+    '''Test of whole pipeline on the supplied sample data (data/sms_sample.tsv).'''
+    metrics = analyze_messages("data/sms_sample.tsv", tmp_path)
+    assert metrics["rows_read"] == 44
+    assert metrics["rows_rejected"] == 4
+    assert metrics["rejected_reasons"] == {"missing_tab": 1, "invalid_label": 1, "empty_message": 1, "duplicates": 1}
+    assert metrics["rows_written"] == 40
+    assert metrics["rows_read"] == metrics["rows_rejected"] + metrics["rows_written"]
+    assert read_jsonl(tmp_path / "messages.jsonl") == read_jsonl("tests/expected/sample_messages.jsonl")

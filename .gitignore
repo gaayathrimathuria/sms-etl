@@ -8,6 +8,6 @@ __pycache__/
 
 .env
 
-results/
+output/
 
 .DS_Store
