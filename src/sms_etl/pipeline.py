@@ -9,6 +9,11 @@ import argparse
 logger = logging.getLogger(__name__)
 
 def analyze_messages(filename, dest_dir, mongo=False):
+    ''' Takes in the filename of the SMS tsv and the destination directory (from the command line).
+    Extracts, transforms, and loads the data into a jsonl file in the destination directory.
+    If the --mongo flag is set, it will also load the data into MongoDB Atlas. 
+    Returns a dictionary of metrics to facilitate testing.
+    '''
     logger.info("Starting ETL pipeline")
     start = time.perf_counter()
     start_str = datetime.now(timezone.utc).isoformat()
@@ -36,12 +41,13 @@ def analyze_messages(filename, dest_dir, mongo=False):
         logger.info("Created %s rows in MongoDB Atlas. Modified %s rows.", metrics['mongo_results']['created'], metrics['mongo_results']['modified'])
     metrics['start_time'] = start_str
     metrics['time_elapsed'] = round(time.perf_counter() - start, 4)
-    logger.info("ETL pipeline completed in %.2f seconds. Writing metrics to %s", metrics['time_elapsed'], metrics_file)
+    logger.info("ETL pipeline completed in %.4f seconds. Writing metrics to %s", metrics['time_elapsed'], metrics_file)
     with open(metrics_file, 'w', encoding='utf-8') as f:
         json.dump(metrics, f, ensure_ascii=False, indent=2)
     return metrics
 
 def main():
+    '''Parser for command line arguments. Calls analyze_messages() with the arguments.'''
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
     parser = argparse.ArgumentParser(description='Extract, tranform, and load pipeline for "ham" and "spam" SMS messages')
     parser.add_argument("filename", help="file to read")
