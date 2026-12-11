@@ -25,7 +25,7 @@ A containerized ETL pipeline that cleans the UCI SMS Spam Collection into analys
 | Stage | Module | Responsibility |
 |---|---|---|
 | Extract | `src/sms_etl/extract.py` | Read the TSV. Splits each line on the first tab into a dictionary of {`label`: (either 'spam' or 'ham') and `message`: (full text read as utf-8)}. |
-| Transform | `src/sms_etl/transform.py` | Validates rows for missing tabs, empty messages, and invalid 'spam' and 'ham' labels. Removes exact duplicates, and adds the features of character count, word count, whether or not a url is present, and whether or not the message contains numbers. |
+| Transform | `src/sms_etl/transform.py` | Validates rows for missing tabs, empty messages, and invalid 'spam' and 'ham' labels. Removes exact duplicates, and adds the features of character count, word count, whether or not a url is present, and whether or not the message contains digits. |
 | Load | `src/sms_etl/load.py` | Write `messages.jsonl`. With flag `--mongo`, upserts into MongoDB Atlas. |
 | Orchestrate | `src/sms_etl/pipeline.py` | Run the stages in order, count rows, write `run_metrics.json`. |
 
@@ -38,8 +38,6 @@ git clone https://github.com/gaayathrimathuria/sms-etl.git
 cd sms-etl
 
 # Setup:
-
-# Build the image
 docker build -t sms-etl:0.1.0 .
 mkdir -p output
 
@@ -139,8 +137,8 @@ Fields added to each message: `_id`, `char_count`, `word_count`, `has_url` (cont
 
 ## Extra credit claimed
 
-- Run metrics: loads to `output/run_metrics.json`; sample above
-- Database load: MongoDB Atlas, credentials from environment variables, `.env.example`
+- Run metrics: written to `output/run_metrics.json`; sample in Results above
+- Database load: MongoDB Atlas. Reads credentials from environment variables: `.env.example`. [Evidence](evidence/)
 
 ## License
 
