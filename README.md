@@ -1,13 +1,13 @@
-# DS2022
+# SMS-ETL
 
-# sms-etl
+## DS 2022 Data Project 1
 
-A containerized ETL pipeline that cleans the UCI SMS Spam Collection into analysis-ready JSON Lines, reports run metrics, and can optionally load the result into MongoDB Atlas. Completed as a final project for DS2022: Intro to Computing at the University of Virginia School of Data Science
+A containerized ETL pipeline that cleans the UCI SMS Spam Collection into analysis-ready JSON Lines, reports run metrics, and can optionally load the result into MongoDB Atlas. Completed as a final project for DS2022: Intro to Computing at the University of Virginia School of Data Science.
 
 ![Python](https://img.shields.io/badge/python-3.14-blue)
 ![Docker](https://img.shields.io/badge/docker-ready-2496ED)
 ![Tests](https://img.shields.io/badge/tests-7%20passing-brightgreen)
-<!-- TODO: add a license badge after you choose a license, e.g. ![License](https://img.shields.io/badge/license-MIT-green) -->
+![License](https://img.shields.io/badge/license-MIT-green)
 
 ## Highlights
 
@@ -16,7 +16,7 @@ A containerized ETL pipeline that cleans the UCI SMS Spam Collection into analys
 - **Deterministic:** Each message has a stable SHA-1 based `_id`, so reruns give identical output.
 - **Idempotent database load:** Running `--mongo` twice creates no duplicates.
 - **Observable:** Every run writes `run_metrics.json` (rows read, rejected (count and reasons), written, elapsed time).
-- **Safe by default:** The container runs as a non-root user. Credentials are passed at run time and never baked into the image.
+- **Safe by default:** The container runs as a non-root user. Passed at run time and never included in the image, credentials remain private.
 
 ## Architecture
 
@@ -24,14 +24,14 @@ A containerized ETL pipeline that cleans the UCI SMS Spam Collection into analys
 
 | Stage | Module | Responsibility |
 |---|---|---|
-| Extract | `src/sms_etl/extract.py` | Read the TSV. Splits each line on the first tab into a dictionary of {`label`: (either 'spam' or ham') and `message`: (full text, utf-8 encoded)}. |
+| Extract | `src/sms_etl/extract.py` | Read the TSV. Splits each line on the first tab into a dictionary of {`label`: (either 'spam' or 'ham') and `message`: (full text read as utf-8)}. |
 | Transform | `src/sms_etl/transform.py` | Validates rows for missing tabs, empty messages, and invalid 'spam' and 'ham' labels. Removes exact duplicates, and adds the features of character count, word count, whether or not a url is present, and whether or not the message contains numbers. |
 | Load | `src/sms_etl/load.py` | Write `messages.jsonl`. With flag `--mongo`, upserts into MongoDB Atlas. |
 | Orchestrate | `src/sms_etl/pipeline.py` | Run the stages in order, count rows, write `run_metrics.json`. |
 
 ## Quick start
 
-You only need Docker (Rancher Desktop with the `dockerd (moby)` engine, or Docker Desktop).
+You only need Docker (Rancher Desktop with the `dockerd (moby)` engine, or Docker Desktop). The first build downloads dependencies, so it may take a minute.
 
 ```bash
 git clone https://github.com/gaayathrimathuria/sms-etl.git
@@ -41,12 +41,10 @@ cd sms-etl
 
 # Build the image
 docker build -t sms-etl:0.1.0 .
-
-# Run the pipeline on the sample data (results appear in ./output)
 mkdir -p output
-docker run --rm -v "$PWD/output:/sms_etl/output" sms-etl:0.1.0
 
-# Pipeline:
+# Pipeline (sample data):
+docker run --rm -v "$PWD/output:/sms_etl/output" sms-etl:0.1.0
 
 # Run the automated tests inside the container
 docker run --rm --entrypoint python sms-etl:0.1.0 -m pytest -p no:cacheprovider
@@ -69,9 +67,10 @@ docker run --rm -v "$PWD/output:/sms_etl/output" \
 
 The variables are passed by name, so the password does not appear in the command. Documents go into database `SMS`, collection `messages`, keyed by `_id`.
 
-## Results on the attached 44-row sample. The same pipeline can also be completed on the full size spam and ham dataset.
+## Results 
 
-<!-- TODO: replace the numbers and the JSON below with your own fresh run. -->
+On the attached 44-row sample. The same pipeline can also be run on the full size spam and ham dataset.
+
 | Metric | Value |
 |---|---|
 | Rows read | 44 |
@@ -140,13 +139,9 @@ Fields added to each message: `_id`, `char_count`, `word_count`, `has_url` (cont
 
 ## Extra credit claimed
 
-- Run metrics: `output/run_metrics.json`.
-- Database load: MongoDB Atlas, credentials from environment variables, `.env.example`.
-<!-- TODO: add cloud run evidence here if you do the EC2 run, with a link to your evidence folder. -->
+- Run metrics: loads to `output/run_metrics.json`; sample above
+- Database load: MongoDB Atlas, credentials from environment variables, `.env.example`
 
 ## License
 
-<!-- TODO: choose a license, for example MIT, and add the LICENSE file. -->
 Code: see `LICENSE`. The dataset keeps its own license (CC BY 4.0), see above.
-
-<!-- TODO (optional): a line about how you used AI tools, if your course asks for one. -->
