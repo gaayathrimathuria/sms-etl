@@ -20,7 +20,7 @@ A containerized ETL pipeline that cleans the UCI SMS Spam Collection into analys
 
 ## Architecture
 
-![Architecture diagram](assets/architecture.png)
+![Architecture diagram](diagrams/architecture.png)
 
 | Stage | Module | Responsibility |
 |---|---|---|
