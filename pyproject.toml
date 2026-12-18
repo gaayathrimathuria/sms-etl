@@ -1,7 +1,7 @@
 [project]
 name = "sms-etl"
 version = "0.1.0"
-description = "Add your description here"
+description = "Containerized ETL pipeline that validates, deduplicates and enriches the UCI SMS Spam Collection into JSON Lines, optionally loading into MongoDB Atlas."
 readme = "README.md"
 authors = [
     { name = "Gaayathri Mathuria", email = "gaayathri.mathuria@gmail.com" }
@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-sms-etl = "sms_etl:main"
+sms-etl = "sms_etl.pipeline:main"
 
 [build-system]
 requires = ["uv_build>=0.12.15,<0.13.0"]
